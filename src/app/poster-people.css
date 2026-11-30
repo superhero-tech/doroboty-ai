@@ -85,6 +85,22 @@ footer {
   max-width: 1280px;
   padding-block: 48px;
 }
+/* Last-resort render error recovery (C17 composition, host layout only). */
+.crash-screen {
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: 18px;
+}
+.crash-screen h1:focus-visible {
+  outline: 2px solid var(--gui-focus);
+  outline-offset: 4px;
+}
+.crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
 .prototype-panel,
 .metric-card,
 .visitors-card,

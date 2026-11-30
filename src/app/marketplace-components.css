@@ -460,7 +460,7 @@
   width: 27px;
   height: 27px;
 }
-.pp-empty-state h3 {
+.pp-empty-state :is(h1, h3) {
   font-size: 26px;
   line-height: 1.2;
   letter-spacing: -1px;
@@ -813,7 +813,7 @@
   .pp-empty-state {
     padding: 44px 20px;
   }
-  .pp-empty-state h3 {
+  .pp-empty-state :is(h1, h3) {
     font-size: 24px;
   }
   .pp-empty-state p {
