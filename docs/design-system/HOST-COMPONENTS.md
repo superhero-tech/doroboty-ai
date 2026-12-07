@@ -38,7 +38,7 @@ MatchScore uses the source fact-pill anatomy with dedicated **host** colors: 0�
 
 [interactions.css](../../src/app/interactions.css) owns feedback for enabled anchors, native buttons, button-role controls and submit/button/reset inputs, including portal consumers. Every enabled action gets a pointer and a visible background/text color change. Disabled/native/Base UI unavailable states are excluded and use an unavailable cursor.
 
-Button variants set `--control-hover-bg`; `--control-hover-text` can preserve selected-state contrast. Primary pink becomes #ffacef; quiet controls/plain links use supporting pink; selected ink navigation remains ink/white and lightens on hover. Preserve existing outlines, geometry and state semantics. A disclosure `summary` has its own equivalent pointer/hover/focus recipe in the application composition. Noninteractive scores, salary and labels receive no action hover.
+Button variants set `--control-hover-bg`; `--control-hover-text` can preserve selected-state contrast. Primary pink becomes #ffacef; quiet controls/plain links use supporting pink; selected ink navigation remains ink/white and lightens on hover. Destructive is a host treatment (the kit shows none): `--gui-danger-action` #cc0029 with white text and the ink contour, darkened toward ink on hover with white text kept (5.83:1 at rest, 7.2:1 hover). Keep `--gui-error` for outlines and borders; it is not a text background. Preserve existing outlines, geometry and state semantics. A disclosure `summary` has its own equivalent pointer/hover/focus recipe in the application composition. Noninteractive scores, salary and labels receive no action hover.
 
 ## Application offer preview and form
 
@@ -54,15 +54,23 @@ The portal renders 30 deterministic particles in the existing pink/yellow/ink pa
 
 The application owns success semantics: run the existing submit operation first, guard against repeats, show “Wysłano!” and disable editing/actions briefly, then redirect after 900ms. One live status region carries draft/success messages; animation is never the only confirmation. Errors, draft saves and existing-record visits do not celebrate. The owner skips decoration and delay with reduced motion; CSS also hides an active burst if that preference changes. Clear the redirect timer when leaving the page. Do not attach this behavior to generic Button clicks, infer persistence success beyond the local operation, or add a remote asset/dependency.
 
-## Style ownership
+## Evidence-card study
 
-| Owner                                                | Scope                                                                         |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [tokens.css](../../tokens.css)                       | Source-role aliases plus explicitly documented host score/status colors.      |
-| [poster-people.css](../../src/app/poster-people.css) | Shared host typography, facts, BackLink and decorative confetti.              |
-| [records.css](../../src/app/records.css)             | Record-sheet/timeline/file-row recipes and recruiting geometry.               |
-| [application.css](../../src/app/application.css)     | Candidate application layout, disclosure, form spacing and successful button. |
-| [interactions.css](../../src/app/interactions.css)   | Shared enabled/disabled cursor and hover contract.                            |
-| [marketplace.css](../../src/app/marketplace.css)     | React/Base UI source adaptations and offer action separation.                 |
+Owners: [src/features/evidence-study/](../../src/features/evidence-study/) and [evidence-study.css](../../src/app/evidence-study.css). The employer shortlist reuses the C09 row anatomy (view A), RecordSheet tabs, MatchScore, BackLink, Button, Textarea and the native disclosure recipe; it adds no new color family.
+
+- **EvidenceStatus** is a noninteractive fact with text and icon carrying the meaning: „konkretny przykład” is ink with white text and a check, „tylko deklaracja” is the supporting pink fact (#ffe0f7) with an ink contour, „brak” is white with a #d8d5d1 contour and a dash. Do not turn it into a control or reuse it as an error/success color.
+- **Decision toggles** („Zapraszam”, „Odkładam”, „Wybierz do rozmowy”) keep a stable accessible name with `aria-pressed`; selected is ink with white text. At the three-person limit the invite toggle stays focusable with `aria-disabled` and a visible reason.
+- **SelectionPanel** is one outlined sheet shared by both views: sticky beside the list above 950px, below it at narrower widths. After „Usuń z wyboru” focus moves to the next question field, then the previous one, then the panel heading.
+- **Study tables** (operator session list and analysis) sit in one outlined scroll region with its own accessible name and `position: relative`, so visually hidden header text cannot widen the page.
+
+| Owner                                                  | Scope                                                                                   |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [tokens.css](../../tokens.css)                         | Source-role aliases plus explicitly documented host score/status colors.                |
+| [poster-people.css](../../src/app/poster-people.css)   | Shared host typography, facts, BackLink and decorative confetti.                        |
+| [records.css](../../src/app/records.css)               | Record-sheet/timeline/file-row recipes and recruiting geometry.                         |
+| [application.css](../../src/app/application.css)       | Candidate application layout, disclosure, form spacing and successful button.           |
+| [interactions.css](../../src/app/interactions.css)     | Shared enabled/disabled cursor and hover contract.                                      |
+| [marketplace.css](../../src/app/marketplace.css)       | React/Base UI source adaptations and offer action separation.                           |
+| [evidence-study.css](../../src/app/evidence-study.css) | Evidence-card study: brief, rows, cards, status fact, selection panel, operator tables. |
 
 Keep common recipe styling separate from route geometry. Existing code remains subject to review; a component's presence in this catalog does not verify every caller or resolve the open company-page audit.

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { HashRouter, Routes, Route, Navigate } from "react-router";
 import { PrototypeProvider } from "./store";
 import { Shell, NotFound } from "./shell";
@@ -17,6 +18,13 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+import { StudyProvider } from "@/features/evidence-study/store";
+import { RecruiterPage } from "@/features/evidence-study/recruiter-page";
+import { CandidateDetail } from "@/features/evidence-study/candidate-detail";
+import { ModeratorPage } from "@/features/evidence-study/moderator-page";
+import { ChunkBoundary } from "@/features/evidence-study/chunk-boundary";
+// Separate chunk: the analysis is the only screen that reads the study's outcome key.
+const AnalysisPage = lazy(() => import("@/features/evidence-study/analysis-page"));
 function AppRoutes() {
   return (
     <Routes>
@@ -134,6 +142,42 @@ function AppRoutes() {
           }
         />
         <Route
+          path="app/wybor"
+          element={
+            <RequireRole role="employer">
+              <RecruiterPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="app/wybor/kandydat/:slug"
+          element={
+            <RequireRole role="employer">
+              <CandidateDetail />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="app/badanie"
+          element={
+            <RequireRole role="operator">
+              <ModeratorPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="app/badanie/analiza"
+          element={
+            <RequireRole role="operator">
+              <ChunkBoundary what="Analiza wyników">
+                <Suspense fallback={<p role="status">Wczytywanie analizy…</p>}>
+                  <AnalysisPage />
+                </Suspense>
+              </ChunkBoundary>
+            </RequireRole>
+          }
+        />
+        <Route
           path="app/case"
           element={
             <RequireRole role="operator">
@@ -150,9 +194,11 @@ function AppRoutes() {
 export function App() {
   return (
     <PrototypeProvider>
-      <HashRouter>
-        <AppRoutes />
-      </HashRouter>
+      <StudyProvider>
+        <HashRouter>
+          <AppRoutes />
+        </HashRouter>
+      </StudyProvider>
     </PrototypeProvider>
   );
 }
