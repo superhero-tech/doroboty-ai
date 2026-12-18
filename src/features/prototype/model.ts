@@ -2,6 +2,13 @@ import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
+import {
+  calibrationSchema,
+  calibrationResponseSchema,
+  calibrationInputSchema,
+  type CalibrationAnswers,
+  type CalibrationInput,
+} from "./calibration";
 
 const id = z
   .string()
@@ -53,6 +60,7 @@ export const jobSchema = z
     verificationStatus: z.enum(["unverified", "editorial", "employer_verified"]),
     sourceBrief: text.optional(),
     generatedDescription: text.optional(),
+    calibration: calibrationSchema.optional(),
   })
   .refine(
     (job) =>
@@ -129,6 +137,7 @@ const draftSchema = z.object({
   notes: text,
   generated: text,
   answer: text,
+  calibration: calibrationInputSchema.optional(),
 });
 export const stateSchema = z
   .object({
@@ -140,10 +149,11 @@ export const stateSchema = z
     applications: z.array(applicationSchema).max(2000),
     saved: z.array(z.object({ candidateId: id, jobId: id })).max(5000),
     drafts: z.array(draftSchema).max(1000),
+    calibrations: z.array(calibrationResponseSchema).max(5000).default([]),
   })
   .superRefine((s, ctx) => {
     const problem = (message: string) => ctx.addIssue({ code: "custom", message });
-    for (const list of [s.companies, s.jobs, s.people, s.applications]) {
+    for (const list of [s.companies, s.jobs, s.people, s.applications, s.calibrations]) {
       if (new Set(list.map((x) => x.id)).size !== list.length) problem("Duplicate identifiers");
     }
     if (
@@ -193,6 +203,17 @@ export const stateSchema = z
         pairs.add(key);
       }
     }
+    const calibrationPairs = new Set<string>();
+    for (const response of s.calibrations) {
+      const key = `${response.candidateId}:${response.jobId}`;
+      if (
+        !candidates.has(response.candidateId) ||
+        jobs.get(response.jobId)?.companyId !== response.companyId ||
+        calibrationPairs.has(key)
+      )
+        problem("Invalid calibration reference");
+      calibrationPairs.add(key);
+    }
   });
 export type State = z.infer<typeof stateSchema>;
 export type Person = State["people"][number];
@@ -201,7 +222,14 @@ export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
   | { type: "toggle_saved"; jobId: string }
-  | { type: "draft"; jobId: string; notes: string; generated: string; answer: string }
+  | {
+      type: "draft";
+      jobId: string;
+      notes: string;
+      generated: string;
+      answer: string;
+      calibration?: CalibrationInput;
+    }
   | {
       type: "submit";
       jobId: string;
@@ -209,10 +237,12 @@ export type Action =
       generated: string;
       answer: string;
       consent: boolean;
+      calibration?: CalibrationInput;
     }
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
+  | { type: "submit_calibration"; jobId: string; answers: CalibrationAnswers; openAnswer: string }
   | { type: "company"; name: string; description: string };
 
 export function initialState(): State {
@@ -274,6 +304,28 @@ export function transition(
     if (person?.role !== "employer") return fail("Wybierz profil pracodawcy.");
     return person;
   };
+  function recordCalibration(
+    job: State["jobs"][number],
+    input: CalibrationInput | undefined,
+    responseId: string,
+  ) {
+    const p = candidate();
+    const response = calibrationResponseSchema.safeParse({
+      id: responseId,
+      jobId: job.id,
+      companyId: job.companyId,
+      candidateId: p.id,
+      candidateName: p.name,
+      jobTitle: job.title,
+      submittedAt: now,
+      configuration: job.calibration,
+      answers: input?.answers ?? [],
+      openAnswer: input?.openAnswer ?? "",
+    });
+    if (!response.success)
+      fail("Wybierz jedną odpowiedź na każde pytanie i sprawdź długość odpowiedzi otwartej.");
+    else s.calibrations.push(response.data);
+  }
   if (action.type === "select_person") {
     if (action.id !== null && !s.people.some((x) => x.id === action.id))
       fail("Nie znaleziono osoby.");
@@ -298,6 +350,11 @@ export function transition(
     if (!action.consent) fail("Zatwierdź treść i zgodę na przesłanie aplikacji.");
     if (s.applications.some((x) => x.candidateId === p.id && x.jobId === job.id))
       fail("Aplikacja na tę ofertę została już wysłana.");
+    if (
+      job.calibration &&
+      !s.calibrations.some((x) => x.candidateId === p.id && x.jobId === job.id)
+    )
+      recordCalibration(job, action.calibration, crypto.randomUUID());
     s.applications.push(
       applicationSchema.parse({
         id: newId,
@@ -317,6 +374,13 @@ export function transition(
       }),
     );
     s.drafts = s.drafts.filter((x) => !(x.candidateId === p.id && x.jobId === job.id));
+  } else if (action.type === "submit_calibration") {
+    const p = candidate();
+    const job = s.jobs.find((x) => x.id === action.jobId && x.publicationStatus === "published");
+    if (!job?.calibration) return fail("Kalibracja tej oferty nie jest dostępna.");
+    if (s.calibrations.some((x) => x.candidateId === p.id && x.jobId === job.id))
+      fail("Kalibracja tej oferty została już wysłana.");
+    recordCalibration(job, action, newId);
   } else if (action.type === "stage" || action.type === "withdraw") {
     const application = s.applications.find((x) => x.id === action.applicationId);
     if (!application) return fail("Nie znaleziono aplikacji.");

@@ -23,9 +23,9 @@ Karolina and Tomasz see their respective companies in the interface; this is rol
 
 ## Save, share and recover
 
-Changes survive reload in this browser. Settings can export a JSON file, import a scenario or reset to fixtures. Import/reset asks before replacing state. If a save is incompatible, download the original before resetting. Storage failure is shown explicitly; export before closing the tab. Use one editing tab at a time.
+In local development the scenario survives reloads and app restarts in `.doroboty/scenario.sqlite`. A valid save already in this browser is copied into an empty database. A static build uses the browser's own storage. Settings can export a JSON file, import a scenario or reset to fixtures. Import and reset ask before replacing state. If a save is incompatible, download the original before resetting. If you see a conflict or storage failure, export your edits before reloading or closing the tab.
 
-A URL shares the interface, not your local changes. To transfer a scenario, share the exported file and import it in the other browser. Exports include all personas, applications and notes; never enter real personal data.
+To transfer a scenario to another computer, share the exported file and import it there. Exports include all personas, applications and notes. Use only synthetic data.
 
 ## Static build
 

@@ -27,6 +27,12 @@ export function CandidateApplication({ application }: { application: Application
         application={application}
         companyName={company?.name ?? ""}
         audience="candidate"
+        calibration={state.calibrations.find(
+          (response) =>
+            response.candidateId === application.candidateId &&
+            response.jobId === application.jobId &&
+            response.companyId === application.companyId,
+        )}
         history={application.events.map(({ stage, at }) => ({ stage, at }))}
         statusRef={statusRef}
         footer={
@@ -43,8 +49,8 @@ export function CandidateApplication({ application }: { application: Application
                 <Button
                   ref={confirmRef}
                   variant="destructive"
-                  onClick={() => {
-                    if (run({ type: "withdraw", applicationId: application.id })) {
+                  onClick={async () => {
+                    if (await run({ type: "withdraw", applicationId: application.id })) {
                       focusAfter.current = "status";
                       setConfirming(false);
                       setAnnouncement("Aplikacja została wycofana.");
