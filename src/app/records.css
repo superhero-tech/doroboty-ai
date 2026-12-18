@@ -275,6 +275,12 @@
   }
 }
 @media (max-width: 600px) {
+  .record-tabs {
+    gap: 4px;
+  }
+  .record-tabs .record-tab {
+    padding-inline: 8px;
+  }
   .record-breadcrumb {
     margin-bottom: 20px;
     font-size: 12px;

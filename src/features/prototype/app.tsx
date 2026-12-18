@@ -17,6 +17,7 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+import { CandidateCalibration, EmployerCalibrations } from "./calibration-pages";
 function AppRoutes() {
   return (
     <Routes>
@@ -28,6 +29,22 @@ function AppRoutes() {
         <Route path="metodologia" element={<MethodologyPage />} />
         <Route path="polityka-prywatnosci" element={<PrivacyPage />} />
         <Route path="auth/:mode" element={<PersonPicker />} />
+        <Route
+          path="kalibracja/:slug"
+          element={
+            <RequireRole role="candidate">
+              <CandidateCalibration />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="app/oferty/:id/kalibracje"
+          element={
+            <RequireRole role="employer">
+              <EmployerCalibrations />
+            </RequireRole>
+          }
+        />
         <Route
           path="aplikuj/:slug"
           element={

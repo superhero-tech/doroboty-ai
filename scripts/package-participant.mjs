@@ -49,6 +49,7 @@ const entries = [
   "docs/design-system",
   "docs/PARTICIPANT_GUIDE.md",
   "docs/SECURITY.md",
+  "docs/RELEASE_OPERATIONS.md",
   "docs/case",
 ];
 fs.mkdirSync(target, { recursive: true });

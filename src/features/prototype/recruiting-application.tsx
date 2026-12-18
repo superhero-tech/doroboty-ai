@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationRecord } from "./application-record";
@@ -10,16 +10,8 @@ export function RecruitingApplication({ application }: { application: Applicatio
   const [note, setNote] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const statusRef = useRef<HTMLSpanElement>(null);
-  const pendingFocus = useRef(false);
   const company = state.companies.find((item) => item.id === application.companyId);
   const availableStages = nextStages[application.stage];
-
-  useLayoutEffect(() => {
-    if (pendingFocus.current) {
-      statusRef.current?.focus();
-      pendingFocus.current = false;
-    }
-  }, [application.stage]);
 
   return (
     <>
@@ -27,6 +19,12 @@ export function RecruitingApplication({ application }: { application: Applicatio
         application={application}
         companyName={company?.name ?? ""}
         audience="employer"
+        calibration={state.calibrations.find(
+          (response) =>
+            response.candidateId === application.candidateId &&
+            response.jobId === application.jobId &&
+            response.companyId === application.companyId,
+        )}
         history={application.events}
         statusRef={statusRef}
         footer={
@@ -38,11 +36,13 @@ export function RecruitingApplication({ application }: { application: Applicatio
                   <Button
                     key={stage}
                     variant={stage === "rejected" ? "outline" : "default"}
-                    onClick={() => {
-                      if (run({ type: "stage", applicationId: application.id, stage, note })) {
+                    onClick={async () => {
+                      if (
+                        await run({ type: "stage", applicationId: application.id, stage, note })
+                      ) {
                         setNote("");
                         setAnnouncement(`Zapisano etap: ${stageLabels[stage]}.`);
-                        pendingFocus.current = true;
+                        statusRef.current?.focus();
                       }
                     }}
                   >

@@ -5,6 +5,8 @@ import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { stageLabels, type Application, type Stage } from "./model";
+import { CalibrationScore, SubmittedAnswers } from "./calibration-pages";
+import type { CalibrationResponse } from "./calibration";
 
 type RecordEvent = { stage: Stage; at: string; note?: string };
 const dateFormat = new Intl.DateTimeFormat("pl-PL", {
@@ -18,6 +20,7 @@ export function ApplicationRecord({
   companyName,
   audience,
   history,
+  calibration,
   statusRef,
   children,
   footer,
@@ -29,6 +32,7 @@ export function ApplicationRecord({
   companyName: string;
   audience: "candidate" | "employer";
   history: RecordEvent[];
+  calibration?: CalibrationResponse;
   statusRef?: Ref<HTMLSpanElement>;
   children?: ReactNode;
   footer?: ReactNode;
@@ -90,6 +94,33 @@ export function ApplicationRecord({
                     layout="row"
                     preview
                   />
+                </>
+              ),
+            },
+            {
+              value: "calibration",
+              label: "Kalibracja",
+              content: (
+                <>
+                  <h3>Kalibracja</h3>
+                  {calibration ? (
+                    <>
+                      {!candidate && (
+                        <p className="record-calibration-total">
+                          <CalibrationScore response={calibration} />
+                        </p>
+                      )}
+                      <SubmittedAnswers
+                        response={calibration}
+                        scored={!candidate}
+                        headingLevel={4}
+                      />
+                    </>
+                  ) : (
+                    <p className="record-caption">
+                      Ta aplikacja nie zawiera odpowiedzi kalibracyjnych.
+                    </p>
+                  )}
                 </>
               ),
             },
