@@ -1,3 +1,4 @@
+import { SupportLink } from "./support-link";
 import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -102,6 +103,7 @@ export function SettingsPage() {
           Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
           przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
         </p>
+        <SupportLink />
       </section>
       <ConfirmDialog
         open={pending !== null}

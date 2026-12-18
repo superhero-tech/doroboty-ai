@@ -18,7 +18,10 @@
     "package:participant": "node scripts/package-participant.mjs",
     "verify:packet": "node scripts/verify-participant.mjs",
     "design-system:check": "node docs/design-system/verify-kit.mjs && npm --prefix docs/design-system/agent-kit run check",
-    "design-system:dev": "npm --prefix docs/design-system/agent-kit run dev"
+    "design-system:dev": "npm --prefix docs/design-system/agent-kit run dev",
+    "backup": "jiti src/features/prototype/recovery-cli.ts backup",
+    "restore": "jiti src/features/prototype/recovery-cli.ts restore",
+    "healthcheck": "jiti src/features/prototype/recovery-cli.ts healthcheck"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -50,7 +53,8 @@
     "@eslint/js": "^9",
     "eslint-plugin-react-hooks": "^7.0.0",
     "eslint-plugin-react-refresh": "^0.4.0",
-    "globals": "^16.0.0"
+    "globals": "^16.0.0",
+    "jiti": "^2.7.0"
   },
   "engines": {
     "node": ">=24 <27"

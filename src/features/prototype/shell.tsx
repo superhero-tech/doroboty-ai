@@ -1,3 +1,4 @@
+import { SupportLink } from "./support-link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
@@ -295,6 +296,7 @@ export function Shell() {
                 aria-label="Stopka"
                 className="flex flex-wrap content-start gap-x-6 gap-y-3 text-sm text-muted-foreground sm:justify-end"
               >
+                <SupportLink />
                 <Link to="/oferty">Oferty</Link>
                 <Link to="/metodologia">Metodologia</Link>
                 <Link to="/polityka-prywatnosci">Prywatność</Link>

@@ -1,3 +1,4 @@
+import { backup } from "./recovery";
 import { mkdirSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, resolve } from "node:path";
@@ -5,10 +6,14 @@ import { DatabaseSync } from "node:sqlite";
 import type { Plugin } from "vite";
 import { LOCAL_SCENARIO_PATH, MAX_IMPORT_BYTES, parseState, serializeForSave } from "./storage";
 
-export function openScenarioDatabase(filename: string) {
-  mkdirSync(dirname(filename), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(filename);
-  db.exec(`
+export function openScenarioDatabase(
+  filename: string,
+  mode: "server" | "inspect" | "restore" = "server",
+) {
+  if (mode !== "inspect") mkdirSync(dirname(filename), { recursive: true, mode: 0o700 });
+  const db = new DatabaseSync(filename, { readOnly: mode === "inspect" });
+  if (mode !== "inspect")
+    db.exec(`
     PRAGMA busy_timeout = 1000;
     CREATE TABLE IF NOT EXISTS scenario (
       id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -21,10 +26,21 @@ export function openScenarioDatabase(filename: string) {
   const update = db.prepare(
     "UPDATE scenario SET snapshot = ?, revision = revision + 1 WHERE id = 1 AND revision = ?",
   );
+  function dailyCopy(snapshot: string) {
+    try {
+      backup(filename, snapshot, true);
+    } catch {
+      console.warn("[doRoboty.ai] backup.failed");
+    }
+  }
+  const existing = read.get();
+  if (mode === "server" && existing) dailyCopy(existing.snapshot as string);
   return {
+    integrity: () => db.prepare("PRAGMA quick_check").get()?.quick_check === "ok",
     read: () => read.get() as { revision: number; snapshot: string } | undefined,
     save(snapshot: string, revision: number) {
       const result = revision === 0 ? insert.run(snapshot) : update.run(snapshot, revision);
+      if (mode === "server" && revision === 0 && result.changes === 1) dailyCopy(snapshot);
       return result.changes === 1;
     },
     close: () => db.close(),

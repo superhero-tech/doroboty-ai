@@ -41,3 +41,5 @@ The static output is dist/ and uses browser storage. Browser checks require an a
 To distribute a baseline participant package, run npm run package:participant -- /absolute/output/directory. This excludes Git history and instructor source material. Never distribute this repository’s history as a stage-safe packet.
 
 For hosted releases, see the [release and recovery procedure](docs/RELEASE_OPERATIONS.md).
+
+[Jak wykonać kopię SQLite i odzyskać scenariusz](docs/ODZYSKIWANIE.md)

@@ -20,6 +20,14 @@ Measure the initial page and main scenario in the browser's Network panel with c
 
 The verified release candidate contains 35 static files, about 15.9 MB in total. The largest is 1.51 MB. As an example, two full downloads for each of 50 participants would be about 1.59 GB before compression and caching. The actual participant count and budget still need confirmation. The candidate fits the published Cloudflare Pages limits for file count and individual file size. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
 
+## Incident response
+
+Urszula is responsible for responding to incidents. The official reporting channel is [pomoc@doroboty.ai](mailto:pomoc@doroboty.ai). Ask reporters for the affected step, time and symptoms. Do not request personal data, CVs or scenario exports.
+
+Urszula acknowledges the report, checks the impact using the steps below, coordinates recovery and informs affected participants when service is restored. Record the outcome and the release tested.
+
+Once hosting is selected, verify that Urszula can inspect logs, deploy a fix and restore a previous release. Confirm mailbox delivery and monitoring alerts separately.
+
 ## Triage and restore
 
 1. Open the course URL in a fresh browser context with a synthetic persona. Check the homepage, an offer and the save/reload flow. If the homepage fails or a hashed asset is missing, check the host's current release, HTTP status and artifact files. If only one participant's save fails, ask them to export from **Ustawienia** and retry in a fresh browser context before changing the deployment.
@@ -28,3 +36,7 @@ The verified release candidate contains 35 static files, about 15.9 MB in total.
 4. Before permitting edits after a downgrade, test a synthetic scenario written by the newer build against the older build. Check a saved application, calibration answers and a new write. If the older version drops fields or rejects the save, keep affected participants out of that version until a compatible build is available. If necessary, ask participants to export in the newer version first. Avoid resetting browser storage during incident triage.
 
 The local check covers browser error codes, release files and browser data. Verify access to provider logs and receipt of a test alert separately on the chosen host.
+
+## Local recovery
+
+See [the Polish recovery guide](ODZYSKIWANIE.md) for daily SQLite scenario backups, manual recovery and health checks. Test hosted recovery and participant communication separately.
