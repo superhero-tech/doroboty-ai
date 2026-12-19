@@ -16,6 +16,8 @@ import { currentPerson, jobSchema } from "./model";
 import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
+import { CalibrationEditor } from "./calibration-editor";
+import { calibrationSchema, type CalibrationConfiguration } from "./calibration";
 
 export function EmployerJobs() {
   const { state } = usePrototype();
@@ -78,8 +80,11 @@ export function EmployerJobEditor() {
   const [generated, setGenerated] = useState(existing?.generatedDescription ?? "");
   const [approved, setApproved] = useState(false);
   const [error, setError] = useState("");
+  const [calibration, setCalibration] = useState<CalibrationConfiguration>(
+    existing?.calibration ?? { questions: [] },
+  );
   if (id !== "nowa" && !existing) return <NotFound />;
-  function publish(e: FormEvent<HTMLFormElement>) {
+  async function publish(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     if (!approved) {
@@ -87,6 +92,21 @@ export function EmployerJobEditor() {
       return;
     }
     const data = new FormData(e.currentTarget);
+    const calibrationResult = calibration.questions.length
+      ? calibrationSchema.safeParse(calibration)
+      : undefined;
+    if (calibrationResult && !calibrationResult.success) {
+      setError(
+        "Sprawdź kalibrację: uzupełnij treść pytań, od 2 do 8 różnych odpowiedzi oraz nieujemną punktację.",
+      );
+      const questionIndex = calibrationResult.error.issues[0]?.path[1];
+      document
+        .getElementById(
+          `calibration-${calibration.questions[typeof questionIndex === "number" ? questionIndex : 0]?.id}`,
+        )
+        ?.focus();
+      return;
+    }
     const newId = existing?.id ?? crypto.randomUUID();
     const parsed = jobSchema.safeParse({
       id: newId,
@@ -97,6 +117,7 @@ export function EmployerJobEditor() {
       description,
       sourceBrief: source,
       generatedDescription: generated,
+      calibration: calibrationResult?.success ? calibrationResult.data : undefined,
       category: data.get("category"),
       function: data.get("function"),
       remoteStatus: data.get("remoteStatus"),
@@ -133,7 +154,7 @@ export function EmployerJobEditor() {
       );
       return;
     }
-    if (run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
+    if (await run({ type: "publish", job: parsed.data })) navigate("/app/oferty");
   }
   return (
     <>
@@ -252,6 +273,13 @@ export function EmployerJobEditor() {
             <Input name="salaryMax" type="number" min="0" defaultValue={existing?.salaryMax} />
           </Field>
         </div>
+        <CalibrationEditor
+          value={calibration}
+          onChange={(value) => {
+            setCalibration(value);
+            setApproved(false);
+          }}
+        />
         <label className="flex items-start gap-3">
           <Checkbox
             checked={approved}
@@ -277,11 +305,11 @@ export function CompanyEditor() {
   const person = currentPerson(state)!;
   const company = state.companies.find((x) => x.id === person.companyId)!;
   const [message, setMessage] = useState("");
-  function save(e: FormEvent<HTMLFormElement>) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     if (
-      run({
+      await run({
         type: "company",
         name: String(data.get("name")),
         description: String(data.get("description")),

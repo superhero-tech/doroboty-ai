@@ -446,7 +446,7 @@ export function JobPage() {
               ) : (
                 <p>Aplikacje są dostępne z profilu kandydata.</p>
               )}
-              <p>Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.</p>
+              <p>Prototyp: aplikacja zostaje w lokalnym scenariuszu.</p>
             </div>
           </div>
         </aside>

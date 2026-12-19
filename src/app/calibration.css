@@ -1,0 +1,249 @@
+/* Calibration composes existing host controls, outlined surfaces and reading roles. */
+.calibration-editor {
+  display: grid;
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--foreground);
+}
+.calibration-section-heading p + p {
+  margin-top: 10px;
+}
+.calibration-section-heading h2 {
+  margin-bottom: 14px;
+}
+.calibration-optional {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 4px 9px;
+  margin-left: 6px;
+  border: 1px solid var(--foreground);
+  border-radius: 10px;
+  background: var(--background);
+  font: 400 12px/1.5 var(--font-body);
+  letter-spacing: 0;
+}
+.calibration-help {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.calibration-editor .field > label,
+.application-calibration .field > label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.calibration-question-editor {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--foreground);
+  border-radius: 18px;
+}
+.calibration-question-editor legend {
+  padding-inline: 8px;
+  font-weight: 600;
+}
+.calibration-question-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  align-items: start;
+  gap: 16px;
+}
+.calibration-options-editor {
+  display: grid;
+  gap: 16px;
+  margin-block: 20px;
+}
+.calibration-option-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px auto;
+  align-items: end;
+  gap: 12px;
+}
+.calibration-option-editor > [data-slot="button"] {
+  margin-bottom: 1px;
+}
+.calibration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.calibration-editor > [data-slot="button"] {
+  justify-self: start;
+}
+.calibration-open-editor {
+  display: grid;
+  gap: 8px;
+}
+.calibration-page,
+.calibration-results {
+  max-width: 850px;
+}
+.calibration-page {
+  margin-inline: auto;
+  padding: 40px 24px 64px;
+}
+.calibration-page > .back-link,
+.calibration-results > .back-link {
+  margin-bottom: 20px;
+}
+.application-calibration {
+  display: grid;
+  gap: 24px;
+}
+.application-calibration > h3 {
+  margin-bottom: 0;
+}
+.calibration-candidate-question {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.calibration-candidate-question legend {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.calibration-radio-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.calibration-radio-options label {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  min-height: 48px;
+  border: 1px solid var(--foreground);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.calibration-radio-options label:hover {
+  background: var(--muted);
+}
+.calibration-radio-options label:has(input:checked) {
+  background: var(--foreground);
+  color: var(--background);
+}
+.calibration-radio-options input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--foreground);
+}
+.calibration-radio-options span,
+.calibration-breakdown p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.calibration-candidate-question .error-message {
+  margin-top: 12px;
+}
+.calibration-sent,
+.calibration-breakdown {
+  display: grid;
+  gap: 24px;
+}
+.calibration-breakdown h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.calibration-breakdown h4 {
+  font-size: 22px;
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+.application-score-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+.application-score-stack .calibration-score {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 3px 12px;
+}
+.record-calibration-total {
+  margin-bottom: 24px;
+}
+.record-reading .calibration-help {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.calibration-breakdown .calibration-help {
+  margin-top: 8px;
+}
+.calibration-results-intro {
+  margin-block: -16px 20px;
+}
+.calibration-result-group {
+  margin-top: 28px;
+}
+.calibration-ranking {
+  display: grid;
+  gap: 18px;
+  list-style: none;
+  margin-top: 16px;
+}
+.calibration-result-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 16px;
+}
+.calibration-result-heading h2 {
+  font-size: 28px;
+}
+.calibration-score {
+  background: #ffe0f7;
+  border: 1px solid var(--foreground);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.calibration-result-details {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--foreground);
+}
+.calibration-result-details summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.calibration-result-details summary:hover {
+  background: var(--muted);
+}
+.calibration-result-details summary:focus-visible {
+  outline: 3px solid var(--gui-focus);
+  outline-offset: 4px;
+}
+.calibration-result-details .calibration-breakdown {
+  margin-top: 24px;
+}
+@media (max-width: 700px) {
+  .calibration-question-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .calibration-question-editor {
+    padding: 14px;
+  }
+  .calibration-option-editor {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .calibration-option-editor > .field:first-child {
+    grid-column: 1 / -1;
+  }
+}

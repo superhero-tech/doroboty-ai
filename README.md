@@ -1,6 +1,6 @@
 # DoRoboty.ai — AIPH3 prototype
 
-A frontend-only job marketplace for participants to extend and test. Built with React, TypeScript and Vite, using Base UI components. The required visual direction for new and changed screens is the accepted Poster People design system.
+A job marketplace prototype for participants to extend and test. Built with React, TypeScript and Vite, using Base UI components and local SQLite in development. It also builds as a static site. The required visual direction for new and changed screens is the accepted Poster People design system.
 
 ## Design system — start here for UI work
 
@@ -24,9 +24,9 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3001. No environment file, account, database or additional service is required. Package installation requires access to the npm registry.
+Open http://127.0.0.1:3001. Vite opens the local database at `.doroboty/scenario.sqlite` using the SQLite module bundled with Node 24. Package installation requires access to the npm registry. The app creates the file automatically and imports a valid save from this browser if the database is empty. The browser retains its copy.
 
-Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. Changes survive reload in this browser; settings provide export, import and reset. AI and scores simulate prepared scenarios. Use example CVs only.
+Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. The database keeps one scenario per checkout across reloads and restarts. Settings provide JSON export, import and reset. Use `npm run dev -- --mode browser` to open the browser storage mode, for example to export an earlier save from that same origin. AI and scores simulate prepared scenarios. Use example CVs only.
 
 ## Build and verify
 
@@ -36,6 +36,10 @@ npm run preview
 ./scripts/verify
 ```
 
-The static output is dist/. Browser checks require an already provisioned Playwright Chromium; starting the app never installs it. See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
+The static output is dist/ and uses browser storage. Browser checks require an already provisioned Playwright Chromium. See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
 
 To distribute a baseline participant package, run npm run package:participant -- /absolute/output/directory. This excludes Git history and instructor source material. Never distribute this repository’s history as a stage-safe packet.
+
+For hosted releases, see the [release and recovery procedure](docs/RELEASE_OPERATIONS.md).
+
+[Jak wykonać kopię SQLite i odzyskać scenariusz](docs/ODZYSKIWANIE.md)

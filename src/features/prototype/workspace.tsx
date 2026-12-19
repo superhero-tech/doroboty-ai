@@ -16,6 +16,7 @@ import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
+import { ApplicationCalibration, CalibrationScore } from "./calibration-pages";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -49,8 +50,8 @@ export function PersonPicker() {
             <p className="my-4 text-muted-foreground">{person.headline}</p>
             <Button
               variant="outline"
-              onClick={() => {
-                run({ type: "select_person", id: person.id });
+              onClick={async () => {
+                if (!(await run({ type: "select_person", id: person.id }))) return;
                 navigate(
                   person.role === "candidate"
                     ? (safeNext ?? "/app")
@@ -143,11 +144,11 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
   const { state, run } = usePrototype();
   const person = currentPerson(state)!;
   const [message, setMessage] = useState("");
-  function save(e: FormEvent<HTMLFormElement>) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     if (
-      run({
+      await run({
         type: "profile",
         value: {
           name: String(data.get("name")),
@@ -239,6 +240,12 @@ export function ApplyPage() {
   const notes = draft?.notes ?? "";
   const generated = draft?.generated ?? "";
   const [answer, setAnswer] = useState(draft?.answer ?? "");
+  const [calibrationAnswers, setCalibrationAnswers] = useState<Record<string, string>>(() =>
+    Object.fromEntries(draft?.calibration?.answers.map((a) => [a.questionId, a.optionId]) ?? []),
+  );
+  const [calibrationComment, setCalibrationComment] = useState(
+    draft?.calibration?.openAnswer ?? "",
+  );
   const [consent, setConsent] = useState(false);
   const [message, setMessage] = useState("");
   const [attempted, setAttempted] = useState(false);
@@ -257,6 +264,23 @@ export function ApplyPage() {
   const answerInvalid = attempted && answerLength < MIN_APPLICATION_ANSWER_LENGTH;
   const consentInvalid = attempted && !consent;
   if (!job) return <NotFound />;
+  const calibrationResponse = state.calibrations.find(
+    (x) => x.jobId === job.id && x.candidateId === person.id,
+  );
+  const missingCalibrationQuestion =
+    !calibrationResponse &&
+    job.calibration?.questions.find(
+      (q) => !q.options.some((o) => o.id === calibrationAnswers[q.id]),
+    );
+  const calibration =
+    job.calibration && !calibrationResponse
+      ? {
+          answers: job.calibration.questions
+            .filter((q) => calibrationAnswers[q.id])
+            .map((q) => ({ questionId: q.id, optionId: calibrationAnswers[q.id] })),
+          openAnswer: job.calibration.openQuestion ? calibrationComment : "",
+        }
+      : undefined;
   const existing = state.applications.find(
     (x) => x.jobId === job.id && x.candidateId === person.id,
   );
@@ -269,7 +293,7 @@ export function ApplyPage() {
         </Link>
       </section>
     );
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (submittedOnce.current) return;
     setAttempted(true);
@@ -277,19 +301,34 @@ export function ApplyPage() {
       answerInput.current?.focus();
       return;
     }
+    if (missingCalibrationQuestion) {
+      document.getElementById(`calibration-answer-${missingCalibrationQuestion.id}`)?.focus();
+      return;
+    }
     if (!consent) {
       document.getElementById("application-consent")?.focus();
       return;
     }
-    if (run({ type: "submit", jobId: job!.id, notes, generated, answer, consent })) {
-      submittedOnce.current = true;
-      setSubmitted(true);
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const rect = sendButton.current?.getBoundingClientRect();
-        if (rect)
-          setConfettiOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-      }
+    const rect = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? undefined
+      : sendButton.current?.getBoundingClientRect();
+    submittedOnce.current = true;
+    if (
+      !(await run({
+        type: "submit",
+        jobId: job!.id,
+        notes,
+        generated,
+        answer,
+        consent,
+        calibration,
+      }))
+    ) {
+      submittedOnce.current = false;
+      return;
     }
+    setSubmitted(true);
+    if (rect) setConfettiOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   }
   return (
     <section className="pp-container application-page">
@@ -352,6 +391,24 @@ export function ApplyPage() {
                 : `Minimum ${MIN_APPLICATION_ANSWER_LENGTH} znaków. Obecnie: ${answerLength}.`}
             </p>
           </section>
+          {(job.calibration || calibrationResponse) && (
+            <ApplicationCalibration
+              configuration={job.calibration}
+              response={calibrationResponse}
+              answers={calibrationAnswers}
+              openAnswer={calibrationComment}
+              attempted={attempted}
+              disabled={submitted}
+              onAnswerChange={(questionId, optionId) => {
+                setCalibrationAnswers({ ...calibrationAnswers, [questionId]: optionId });
+                setConsent(false);
+              }}
+              onOpenAnswerChange={(value) => {
+                setCalibrationComment(value);
+                setConsent(false);
+              }}
+            />
+          )}
           <div className="application-form-section application-submit">
             <label className="application-consent">
               <Checkbox
@@ -386,8 +443,17 @@ export function ApplyPage() {
                 type="button"
                 disabled={submitted}
                 variant="outline"
-                onClick={() => {
-                  if (run({ type: "draft", jobId: job.id, notes, generated, answer }))
+                onClick={async () => {
+                  if (
+                    await run({
+                      type: "draft",
+                      jobId: job.id,
+                      notes,
+                      generated,
+                      answer,
+                      calibration,
+                    })
+                  )
                     setMessage("Szkic został zapisany.");
                 }}
               >
@@ -400,9 +466,7 @@ export function ApplyPage() {
             >
               {submitted ? "Wysłano aplikację. Otwieramy listę Twoich aplikacji." : message}
             </p>
-            <p className="application-help">
-              Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.
-            </p>
+            <p className="application-help">Prototyp: aplikacja zostaje w lokalnym scenariuszu.</p>
           </div>
         </form>
       </div>
@@ -452,7 +516,21 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   </p>
                   <p>{stageLabels[a.stage]}</p>
                 </div>
-                <MatchScore score={a.score} />
+                {employer ? (
+                  <div className="application-score-stack">
+                    <MatchScore score={a.score} />
+                    <CalibrationScore
+                      response={state.calibrations.find(
+                        (response) =>
+                          response.candidateId === a.candidateId &&
+                          response.jobId === a.jobId &&
+                          response.companyId === a.companyId,
+                      )}
+                    />
+                  </div>
+                ) : (
+                  <MatchScore score={a.score} />
+                )}
               </div>
               {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
             </article>

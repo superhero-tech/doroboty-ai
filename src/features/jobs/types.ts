@@ -61,6 +61,7 @@ export type Job = {
   publishedAt: string;
   expiryAt: string;
   verificationStatus: "unverified" | "editorial" | "employer_verified";
+  calibration?: import("@/features/prototype/calibration").CalibrationConfiguration;
 };
 
 export type JobWithCompany = Job & { company: Company };

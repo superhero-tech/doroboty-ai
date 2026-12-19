@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 async function choose(page: Page, name: string) {
   await page.goto("/#/auth/sign-in");
   await page.getByRole("button", { name: `Wejdź jako ${name}`, exact: true }).click();
+  await expect(page).not.toHaveURL(/#\/auth\/sign-in/);
 }
 async function application(page: Page) {
   await choose(page, "Anna Kowalska");
@@ -135,18 +136,29 @@ test("published job → saved offer/draft → submitted application → employer
   await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
   await expect(page.getByText("Aplikacja została wysłana.", { exact: false })).toBeVisible();
   await page.reload();
+  const scoreContext = page.getByText(
+    "Przykład szkoleniowy, bez oceny kompetencji i rekomendacji zatrudnienia.",
+    { exact: true },
+  );
+  await expect(scoreContext.first()).toBeVisible();
   await page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }).click();
   const candidateUrl = page.url();
   await expect(page.getByText("Match Score: 84%", { exact: true })).toBeVisible();
+  await expect(scoreContext).toBeVisible();
   await choose(page, "Karolina Wiśniewska");
   await page.getByRole("link", { name: "Kandydaci", exact: true }).click();
+  await expect(scoreContext.first()).toBeVisible();
   await page.getByRole("link", { name: "Anna Kowalska", exact: true }).click();
+  await expect(
+    page.locator(".record-meta").getByText("Przykład szkoleniowy", { exact: false }),
+  ).toBeVisible();
   await page
     .getByLabel("Notatka rekrutacyjna (widoczna pracodawcy)")
     .fill("Notatka pracodawcy — tylko panel firmy.");
   await page.getByRole("button", { name: "W przeglądzie", exact: true }).click();
   for (const label of ["Zaproszenie na rozmowę", "Pierwsza rozmowa odbyta", "Kolejny etap"])
     await page.getByRole("button", { name: label, exact: true }).click();
+  await expect(page.locator(".record-stage")).toHaveText("Kolejny etap");
   await page.reload();
   await expect(page.getByRole("button", { name: "Zatrudnienie", exact: true })).toBeVisible();
   await choose(page, "Anna Kowalska");
@@ -175,6 +187,7 @@ test("candidate withdrawal is confirmed and terminal", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Wycofaj aplikację", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Wycofaj aplikację", exact: true }).click();
   await page.getByRole("button", { name: "Potwierdź wycofanie", exact: true }).click();
+  await expect(page.locator(".record-stage")).toHaveText("Wycofana");
   await page.reload();
   await expect(page.locator(".record-stage")).toHaveText("Wycofana");
 });
@@ -219,12 +232,67 @@ test("invalid import preserves state, valid import replaces state, reset asks fo
   await expect(page.getByText("Zaimportowana Anna", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Resetuj scenariusz", exact: true }).click();
   await page.getByRole("button", { name: "Resetuj", exact: true }).click();
-  expect(
-    await page.evaluate(
-      (key) => JSON.parse(localStorage.getItem(key)!).activePersonId,
-      STORAGE_KEY,
-    ),
-  ).toBe(null);
+  await expect
+    .poll(() =>
+      page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).activePersonId, STORAGE_KEY),
+    )
+    .toBe(null);
+});
+test("two tabs preserve the winning save and keep conflicting edits available for export", async ({
+  page,
+  context,
+}) => {
+  await choose(page, "Anna Kowalska");
+  const second = await context.newPage();
+  const tabs = [page, second] as const;
+  const names = ["Anna z pierwszej karty", "Anna z drugiej karty"] as const;
+  await Promise.all(
+    tabs.map(async (tab, index) => {
+      await tab.goto("/#/app/profil");
+      await tab.getByLabel("Imię i nazwisko").fill(names[index]);
+    }),
+  );
+  await Promise.all(tabs.map((tab) => tab.getByRole("button", { name: "Zapisz profil" }).click()));
+  await Promise.all(
+    tabs.map((tab) => expect(tab.getByText("Profil został zapisany.")).toBeVisible()),
+  );
+  const stored = await page.evaluate((key) => localStorage.getItem(key)!, STORAGE_KEY);
+  const winnerName = JSON.parse(stored).people[0].name;
+  expect(names).toContain(winnerName);
+  const winner = names[0] === winnerName ? 0 : 1;
+  const stale = tabs[1 - winner];
+  const staleName = names[1 - winner];
+  const conflict = stale.getByText(/Zapis zmienił się w innej karcie/);
+  await expect(conflict).toBeVisible();
+  await expect(tabs[winner].getByText(/Zapis zmienił się w innej karcie/)).toHaveCount(0);
+
+  await stale.getByRole("link", { name: "Ustawienia danych" }).click();
+  await stale.getByRole("button", { name: "Resetuj scenariusz" }).click();
+  await stale.getByRole("button", { name: "Resetuj", exact: true }).click();
+  await expect(stale.getByRole("alertdialog")).toHaveCount(0);
+  await stale.getByLabel("Importuj plik scenariusza").setInputFiles({
+    name: "scenario.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(initialState())),
+  });
+  await stale.getByRole("button", { name: "Importuj", exact: true }).click();
+  await expect(stale.getByRole("alertdialog")).toHaveCount(0);
+  const download = stale.waitForEvent("download");
+  await stale.getByRole("button", { name: "Eksportuj dane" }).click();
+  const exported = JSON.parse(await readFile((await (await download).path())!, "utf8"));
+  expect(exported.people[0].name).toBe(staleName);
+  expect(await stale.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(stored);
+
+  await stale.reload();
+  await expect(conflict).toHaveCount(0);
+  await stale.goto("/#/app/profil");
+  await expect(stale.getByLabel("Imię i nazwisko")).toHaveValue(winnerName);
+});
+test("a browser without storage locks keeps existing data and offers export", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
+  await choose(page, "Anna Kowalska");
+  await expect(page.getByText(/Wyeksportuj zmiany przed zamknięciem/)).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBeNull();
 });
 test("unreadable save stays untouched while the user works in memory", async ({ page }) => {
   await page.goto("/");
@@ -239,15 +307,20 @@ test("unreadable save stays untouched while the user works in memory", async ({ 
   await expect(page.getByRole("button", { name: "Pobierz poprzedni zapis" })).toBeVisible();
 });
 test("storage denial keeps the app usable and offers export", async ({ page }) => {
+  const diagnostics: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().startsWith("[doRoboty.ai]")) diagnostics.push(message.text());
+  });
   await page.addInitScript(() => {
     Object.defineProperty(Storage.prototype, "setItem", {
       value() {
-        throw new Error("Storage denied");
+        throw new Error("Synthetic private application draft");
       },
     });
   });
   await choose(page, "Anna Kowalska");
   await expect(page.getByRole("status")).toContainText("Wyeksportuj");
+  expect(diagnostics).toEqual(["[doRoboty.ai] storage.write_failed"]);
   await page.goto("/#/app/profil");
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Kowalska");
 });
@@ -460,9 +533,9 @@ test("legacy dark preference keeps scenario data and renders the light interface
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(244, 244, 240)");
   await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
-  expect(
-    await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).theme, STORAGE_KEY),
-  ).toBeUndefined();
+  await expect
+    .poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).theme, STORAGE_KEY))
+    .toBeUndefined();
 });
 
 test("Poster People offer keeps desktop conditions/actions and places them before mobile reading", async ({
@@ -830,6 +903,7 @@ for (const width of [1280, 390]) {
       /^\.?\/cv\/anna-kowalska-cv-v1\.pdf$/,
     );
     await form.getByRole("button", { name: "Zapisz szkic", exact: true }).click();
+    await expect(form.getByText("Szkic został zapisany.")).toBeVisible();
     await page.reload();
     await expect(answer).toHaveValue(text);
     await expect(form.getByRole("checkbox")).not.toBeChecked();
@@ -922,6 +996,7 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
     page.getByRole("heading", { level: 1, name: record.jobTitle, exact: true }),
   ).toBeVisible();
   await expect(page.locator(".record-meta")).toContainText("Match Score: 72%");
+  await expect(page.locator(".record-meta")).toContainText("Przykład szkoleniowy");
   await expect(page.locator("main")).not.toContainText(record.events[1].note);
   await expect(page.locator("main")).not.toContainText(record.sourceNotes);
   await expect(page.locator("main")).not.toContainText(record.generatedAnswer);

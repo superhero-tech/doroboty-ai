@@ -1,6 +1,16 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { initialState, transition, type Action, type State } from "./model";
-import { parseState, readState, saveState, type StoragePort } from "./storage";
+import {
+  parseState,
+  readState,
+  saveState,
+  STORAGE_KEY,
+  type ScenarioSession,
+  type StoragePort,
+} from "./storage";
+import { openSqliteSession, unavailableSqliteSession } from "./sqlite-client";
+import { reportDiagnostic } from "./diagnostics";
+
 function browserStorage(): StoragePort | null {
   try {
     return window.localStorage;
@@ -8,70 +18,148 @@ function browserStorage(): StoragePort | null {
     return null;
   }
 }
-function useStore() {
-  const [loaded] = useState(() => readState(browserStorage()));
-  const [state, setState] = useState(loaded.state);
-  const [issue, setIssue] = useState(loaded.issue);
+
+function openBrowserSession(): ScenarioSession {
+  const loaded = readState(browserStorage());
+  let raw = loaded.raw;
+  function persist(storage: StoragePort | null, next: State) {
+    const saved = saveState(storage, next, raw);
+    if (saved === null) return false;
+    raw = saved;
+    return true;
+  }
+  return {
+    ...loaded,
+    mode: "browser",
+    persist: async (next) =>
+      navigator.locks
+        ? navigator.locks.request(STORAGE_KEY, () => persist(browserStorage(), next))
+        : persist(null, next),
+  };
+}
+
+function useStore(session: ScenarioSession) {
+  const [state, setState] = useState(session.state);
+  const [issue, setIssue] = useState(session.issue);
   const [error, setError] = useState("");
-  const [blocked, setBlocked] = useState(loaded.blocked);
+  const [original, setOriginal] = useState(session.original);
   const latest = useRef(state);
-  function commit(next: State, replace = false) {
-    latest.current = next;
-    setState(next);
-    setError("");
-    if (blocked && !replace) return;
-    try {
-      saveState(browserStorage(), next);
-      setIssue("");
-      if (replace) setBlocked(false);
-    } catch (e) {
-      setIssue((e as Error).message);
-    }
-  }
-  function run(action: Action) {
-    try {
-      commit(transition(latest.current, action));
+  const blocked = useRef(session.blocked);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  function update(nextState: () => State, replace = false) {
+    const operation = pending.current.then(async () => {
+      let next: State;
+      try {
+        next = nextState();
+      } catch (e) {
+        setError(
+          e instanceof Error && e.name !== "ZodError"
+            ? e.message
+            : "Sprawdź poprawność i długość wprowadzonych danych.",
+        );
+        return false;
+      }
+
+      setError("");
+      if (!blocked.current || replace) {
+        try {
+          if (await session.persist(next)) {
+            blocked.current = false;
+            setOriginal(null);
+            setIssue("");
+          } else {
+            setIssue(
+              "Zapis zmienił się w innej karcie lub przeglądarce. Twoje zmiany są tylko w tej karcie. Wyeksportuj je w ustawieniach, a potem odśwież stronę, aby wczytać nowszy zapis.",
+            );
+            if (replace) return false;
+          }
+        } catch (e) {
+          reportDiagnostic("storage.write_failed");
+          setIssue((e as Error).message);
+          if (replace && session.mode === "sqlite") return false;
+        }
+      }
+
+      latest.current = next;
+      setState(next);
       return true;
-    } catch (e) {
-      setError(
-        e instanceof Error && e.name !== "ZodError"
-          ? e.message
-          : "Sprawdź poprawność i długość wprowadzonych danych.",
-      );
-      return false;
-    }
-  }
-  function importState(raw: string) {
-    try {
-      const next = parseState(raw);
-      commit(next, true);
-      return true;
-    } catch (e) {
-      setError((e as Error).message);
-      return false;
-    }
+    });
+    pending.current = operation;
+    return operation;
   }
   useEffect(() => {
     document.documentElement.classList.remove("dark");
-  }, []);
+    if (session.blocked) reportDiagnostic("storage.read_failed");
+  }, [session.blocked]);
   return {
     state,
     issue,
     error,
-    blocked,
-    original: loaded.original,
-    run,
-    importState,
+    original,
+    mode: session.mode,
+    run: (action: Action) => update(() => transition(latest.current, action)),
+    importState: (raw: string) => update(() => parseState(raw), true),
     clearError: () => setError(""),
-    reset: () => commit(initialState(), true),
+    reset: () => update(initialState, true),
   };
 }
+
 type Store = ReturnType<typeof useStore>;
 const Context = createContext<Store | null>(null);
-export function PrototypeProvider({ children }: { children: ReactNode }) {
-  const store = useStore();
+
+function ScenarioProvider({
+  session,
+  children,
+}: {
+  session: ScenarioSession;
+  children: ReactNode;
+}) {
+  const store = useStore(session);
   return <Context.Provider value={store}>{children}</Context.Provider>;
 }
+
+function BrowserProvider({ children }: { children: ReactNode }) {
+  const [session] = useState(openBrowserSession);
+  return <ScenarioProvider session={session}>{children}</ScenarioProvider>;
+}
+
+function SqliteProvider({ children }: { children: ReactNode }) {
+  const [browser] = useState(() => readState(browserStorage()));
+  const [session, setSession] = useState<ScenarioSession | null>(null);
+  useEffect(() => {
+    let active = true;
+    void openSqliteSession(browser)
+      .then((loaded) => {
+        if (active) setSession(loaded);
+      })
+      .catch(() => {
+        if (!active) return;
+        reportDiagnostic("storage.read_failed");
+        setSession(unavailableSqliteSession(browser));
+      });
+    return () => {
+      active = false;
+    };
+  }, [browser]);
+  if (!session)
+    return (
+      <main className="prototype-section">
+        <p className="prototype-notice" role="status">
+          Wczytuję scenariusz z SQLite…
+        </p>
+      </main>
+    );
+  return <ScenarioProvider session={session}>{children}</ScenarioProvider>;
+}
+
+export function PrototypeProvider({ children }: { children: ReactNode }) {
+  return import.meta.env.DEV && import.meta.env.MODE !== "browser" ? (
+    <SqliteProvider>{children}</SqliteProvider>
+  ) : (
+    <BrowserProvider>{children}</BrowserProvider>
+  );
+}
+
 export function usePrototype() {
   const store = useContext(Context);
   if (!store) throw new Error("PrototypeProvider is required");

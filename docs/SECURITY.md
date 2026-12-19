@@ -1,7 +1,7 @@
 # Prototype data boundary
 
-This static frontend has no trusted server or real authentication. Role-specific UI and local transition checks organize the scenario; anyone using the browser can inspect all stored data. Use synthetic data only.
+The prototype has no real authentication. Role-specific UI and local transitions organize the scenario. Treat all scenario data as visible to anyone who can use that local instance. The SQLite endpoint accepts local development requests on loopback only. Use synthetic data only.
 
-No API keys, credentials, real CVs or private material belong in frontend source, JSON, localStorage or exports. Exports include private-in-the-UI source/recruiter notes.
+Keep API keys, credentials, real CVs and private material out of all prototype storage, including SQLite and exports. Exports include source and recruiter notes that are hidden in parts of the interface. The `.doroboty` directory is ignored by Git and excluded from Vite file serving and participant packages.
 
 Render imported text through React text nodes, validate imports with shared Zod schemas, reject unsupported versions, duplicate IDs, broken references and oversized files. Never overwrite an unreadable save automatically.

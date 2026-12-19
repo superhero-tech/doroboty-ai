@@ -1,0 +1,20 @@
+import { test, expect } from "@playwright/test";
+test("support draft", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Zgłoś problem e-mailem" });
+  await expect(link).toBeVisible();
+  const href = await link.getAttribute("href");
+  const url = new URL(href!);
+  expect(url.pathname).toBe("pomoc@doroboty.ai");
+  expect(url.protocol).toBe("mailto:");
+  expect(url.searchParams.get("subject")).toContain("zgłoszenie problemu");
+  expect(url.searchParams.get("body")).toContain("Co się stało?");
+  await page.goto("/#/auth/sign-in");
+  await page.getByRole("button", { name: "Wejdź jako Anna Kowalska", exact: true }).click();
+  await expect(page).not.toHaveURL(/sign-in/);
+  await page.goto("/#/app/settings");
+  await expect(link).toHaveAttribute("href", href!);
+  await expect(link).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

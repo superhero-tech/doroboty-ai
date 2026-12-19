@@ -1,3 +1,4 @@
+import { SupportLink } from "./support-link";
 import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -16,7 +17,7 @@ export function downloadText(name: string, text: string, type = "application/jso
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function SettingsPage() {
-  const { state, reset, importState, original } = usePrototype();
+  const { state, reset, importState, original, mode } = usePrototype();
   const [pending, setPending] = useState<"reset" | "import" | null>(null);
   const [raw, setRaw] = useState("");
   const [error, setError] = useState("");
@@ -37,14 +38,14 @@ export function SettingsPage() {
       setError("Nie udało się odczytać pliku.");
     }
   }
-  function confirm() {
+  async function confirm() {
+    setPending(null);
+    setMessage("");
     if (pending === "reset") {
-      reset();
-      setMessage("Przywrócono scenariusz początkowy.");
-    } else if (importState(raw)) {
+      if (await reset()) setMessage("Przywrócono scenariusz początkowy.");
+    } else if (pending === "import" && (await importState(raw))) {
       setMessage("Dane zostały zaimportowane.");
     }
-    setPending(null);
   }
   return (
     <>
@@ -52,8 +53,11 @@ export function SettingsPage() {
       <section className="prototype-panel prototype-form">
         <h2>Dane scenariusza</h2>
         <p>
-          Zmiany są zapisane tylko w tej przeglądarce. Wysłanie linku innej osobie nie przenosi
-          Twoich danych. Eksport pozwala przekazać scenariusz lub zachować kopię przed resetem.
+          {mode === "sqlite"
+            ? "Tryb lokalny zapisuje scenariusz w pliku SQLite na tym komputerze."
+            : "Scenariusz zapisuje się tylko w tej przeglądarce."}{" "}
+          Wysłanie linku innej osobie nie przenosi danych. Eksport pozwala przekazać scenariusz lub
+          zachować kopię przed resetem.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -99,6 +103,7 @@ export function SettingsPage() {
           Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
           przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
         </p>
+        <SupportLink />
       </section>
       <ConfirmDialog
         open={pending !== null}
@@ -115,6 +120,7 @@ export function SettingsPage() {
   );
 }
 export function PrivacyPage() {
+  const { mode } = usePrototype();
   return (
     <section className="prototype-section max-w-4xl">
       <h1>Prywatność prototypu</h1>
@@ -124,13 +130,16 @@ export function PrivacyPage() {
           ani poufnych informacji.
         </p>
         <p>
-          Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie wysyła
-          ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
-          scenariusz, w tym notatki.
+          {mode === "sqlite"
+            ? "Profile, aplikacje i ustawienia zapisują się w lokalnym pliku SQLite na tym komputerze."
+            : "Profile, aplikacje i ustawienia zapisują się w tej przeglądarce."}{" "}
+          Aplikacja nie wysyła ich do usług zewnętrznych. Plik eksportu zawiera cały scenariusz, w
+          tym notatki.
         </p>
         <p>
-          Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
-          witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
+          Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach.
+          {mode === "browser" &&
+            " Możesz też wyczyścić dane tej witryny w przeglądarce. Hosting może prowadzić własne logi dostępu."}
         </p>
       </div>
     </section>
