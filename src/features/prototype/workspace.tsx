@@ -16,6 +16,7 @@ import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
+import { ProjectAnswersCount, ProjectAnswersPreview } from "./project-answers";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -31,10 +32,11 @@ export function PersonPicker() {
   const [params] = useSearchParams();
   const next = params.get("next");
   const audience = params.get("audience");
+  const personas = state.people.filter((person) => !person.sampleApplicant);
   const people =
     audience === "candidate" || audience === "employer"
-      ? state.people.filter((person) => person.role === audience)
-      : state.people;
+      ? personas.filter((person) => person.role === audience)
+      : personas;
   const safeNext = next && /^\/(?!\/)/.test(next) && !next.startsWith("/auth") ? next : null;
   return (
     <section className="prototype-section max-w-4xl">
@@ -445,6 +447,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                   >
                     {employer ? a.candidateName : a.jobTitle}
                   </Link>
+                  {employer && <ProjectAnswersCount answers={a.projectAnswers} />}
                   <p className="my-3 text-muted-foreground">
                     {employer
                       ? a.jobTitle
@@ -454,7 +457,15 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
                 </div>
                 <MatchScore score={a.score} />
               </div>
-              {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
+              {employer && (
+                <ProjectAnswersPreview
+                  answers={a.projectAnswers}
+                  detailPath={`/app/kandydaci/${a.id}`}
+                />
+              )}
+              {employer && !a.projectAnswers && (
+                <p className="mt-4 text-muted-foreground">{a.summary}</p>
+              )}
             </article>
           ))
         ) : (

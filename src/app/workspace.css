@@ -994,6 +994,72 @@ code {
   box-shadow: var(--gui-edge-shadow);
   padding: var(--gui-space-l);
 }
+/* Candidate project answers on the employer list: contained block, no accent bar. */
+.project-answers-count {
+  display: inline-block;
+  margin-left: var(--gui-space-xs);
+  padding: 1px 10px;
+  border-radius: var(--gui-radius-full);
+  box-shadow: var(--gui-edge-shadow);
+  background: var(--gui-surface);
+  font-size: 12px;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+.project-answers-preview {
+  margin-top: var(--gui-space-m);
+}
+.project-answers-block {
+  padding: var(--gui-space-s) var(--gui-space-m);
+  border-radius: var(--gui-radius-s);
+  box-shadow: var(--gui-edge-shadow);
+  background: color-mix(in srgb, var(--gui-color-1-transparent) 40%, var(--gui-surface));
+}
+.project-answers-block h3 {
+  font-family: var(--gui-font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.project-answers-source {
+  margin-top: 2px;
+  color: var(--gui-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.project-answers-own {
+  margin-top: var(--gui-space-xs);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.project-answers-lines {
+  margin-top: var(--gui-space-s);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-answers-lines li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-answers-more {
+  display: inline-block;
+  margin-top: var(--gui-space-s);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-answers-missing {
+  margin-top: var(--gui-space-m);
+  padding: var(--gui-space-s) var(--gui-space-m);
+  border: 1px dashed var(--gui-edge);
+  border-radius: var(--gui-radius-s);
+  color: var(--gui-text-muted);
+}
 .prototype-form {
   display: grid;
   gap: var(--gui-space-m);
@@ -1035,6 +1101,10 @@ code {
   transform: translate(-50%, -50%);
 }
 @media (max-width: 767px) {
+  .project-answers-count {
+    display: table;
+    margin: var(--gui-space-xxs) 0 0;
+  }
   .prototype-map-layout {
     grid-template-columns: 1fr;
   }

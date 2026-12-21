@@ -4,6 +4,7 @@ import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
+import { ProjectAnswersDetail } from "./project-answers";
 import { stageLabels, type Application, type Stage } from "./model";
 
 type RecordEvent = { stage: Stage; at: string; note?: string };
@@ -19,17 +20,27 @@ export function ApplicationRecord({
   audience,
   history,
   statusRef,
+  initialSection,
   children,
   footer,
 }: {
   application: Pick<
     Application,
-    "candidateId" | "candidateName" | "jobTitle" | "stage" | "answer" | "cv" | "score" | "summary"
+    | "candidateId"
+    | "candidateName"
+    | "jobTitle"
+    | "stage"
+    | "answer"
+    | "cv"
+    | "score"
+    | "summary"
+    | "projectAnswers"
   >;
   companyName: string;
   audience: "candidate" | "employer";
   history: RecordEvent[];
   statusRef?: Ref<HTMLSpanElement>;
+  initialSection?: string;
   children?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -93,7 +104,17 @@ export function ApplicationRecord({
                 </>
               ),
             },
+            ...(application.projectAnswers
+              ? [
+                  {
+                    value: "project",
+                    label: "Projekt",
+                    content: <ProjectAnswersDetail answers={application.projectAnswers} />,
+                  },
+                ]
+              : []),
           ]}
+          defaultSection={initialSection}
           footer={footer}
         >
           {children}
