@@ -86,6 +86,6 @@ Wariant B nie korzysta z AI. Oceniamy zachowanie firm, a nie deklaracje zadowole
 ## Co prototyp pokazuje dziś
 
 - **Jest:** lista kandydatów z blokiem „Co kandydat zrobił sam”, etykieta z liczbą odpowiedzi, zakładka „Projekt” z pełnymi odpowiedziami i zwiniętą refleksją. Odpowiedzi są oznaczone jako deklaracja kandydata.
-- **Brakuje przed sesjami E1:** formularza pytań po aplikowaniu, kompletu 8 kandydatów (jest 5, w tym jeden bez odpowiedzi) i przełącznika pokazującego połowę kandydatów na obecnej karcie.
+- **Brakuje przed sesjami E1:** formularza pytań po aplikowaniu, kompletu 8 kandydatów (jest 5, w tym jedna aplikacja sprzed wprowadzenia pytań) i przełącznika pokazującego połowę kandydatów na obecnej karcie.
 
 Jak zobaczyć: `npm ci`, `npm run dev`, wejdź jako Karolina Wiśniewska i otwórz `/#/app/kandydaci`.

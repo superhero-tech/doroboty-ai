@@ -169,8 +169,8 @@ test("employer sees candidate project answers on the list and in the record", as
   await expect(ola).toContainText("zbudowałam przepływ w n8n");
   await expect(ola).not.toContainText("Warto dopytać o skalę wdrożenia");
   const piotr = page.locator("article").filter({ hasText: "Piotr Sowa" });
-  await expect(piotr).toContainText("kandydat pominął pytania");
-  await expect(piotr).toContainText("Odpowiedzi o projekcie nie zostały uzupełnione");
+  await expect(piotr).toContainText("Aplikacja sprzed wprowadzenia pytań o projekt");
+  await expect(piotr).toContainText("Analityka produktowa i prototypy z AI");
   await ola.getByRole("link", { name: "Zobacz pełne odpowiedzi i refleksję" }).click();
   await expect(page).toHaveURL(/\/app\/kandydaci\/application-ola\?sekcja=projekt$/);
   const project = page.getByRole("tab", { name: "Projekt", exact: true });

@@ -27,9 +27,7 @@ export function ProjectAnswersPreview({
 }) {
   if (!answers)
     return (
-      <p className="project-answers-missing">
-        Brak odpowiedzi o projekcie — kandydat pominął pytania.
-      </p>
+      <p className="project-answers-missing">Aplikacja sprzed wprowadzenia pytań o projekt.</p>
     );
   return (
     <div className="project-answers-preview">
