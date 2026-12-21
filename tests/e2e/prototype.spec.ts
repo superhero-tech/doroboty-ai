@@ -160,6 +160,30 @@ test("published job → saved offer/draft → submitted application → employer
   expect(errors).toEqual([]);
 });
 
+test("employer sees candidate project answers on the list and in the record", async ({ page }) => {
+  await choose(page, "Karolina Wiśniewska");
+  await page.goto("/#/app/kandydaci");
+  const ola = page.locator("article").filter({ hasText: "Ola Mazur" });
+  await expect(ola.getByText("Odpowiedzi 3/3 · refleksja", { exact: true })).toBeVisible();
+  await expect(ola.getByRole("heading", { name: "Co kandydat zrobił sam" })).toBeVisible();
+  await expect(ola).toContainText("zbudowałam przepływ w n8n");
+  await expect(ola).not.toContainText("Warto dopytać o skalę wdrożenia");
+  const piotr = page.locator("article").filter({ hasText: "Piotr Sowa" });
+  await expect(piotr).toContainText("Aplikacja sprzed wprowadzenia pytań o projekt");
+  await expect(piotr).toContainText("Analityka produktowa i prototypy z AI");
+  await ola.getByRole("link", { name: "Zobacz pełne odpowiedzi i refleksję" }).click();
+  await expect(page).toHaveURL(/\/app\/kandydaci\/application-ola\?sekcja=projekt$/);
+  const project = page.getByRole("tab", { name: "Projekt", exact: true });
+  await expect(project).toHaveAttribute("aria-selected", "true");
+  const panel = page.getByRole("tabpanel", { name: "Projekt", exact: true });
+  await expect(panel).toContainText("Odpowiedzi o ostatnim projekcie");
+  const reflection = panel.getByText("Przez pierwsze dwa tygodnie poprawiałam prompt");
+  await expect(reflection).toBeHidden();
+  await panel.getByText("Refleksja kandydata: co zrobił(a)by inaczej").click();
+  await expect(reflection).toBeVisible();
+  await page.goto("/#/auth/sign-in");
+  await expect(page.getByRole("button", { name: "Wejdź jako Ola Mazur" })).toHaveCount(0);
+});
 test("another company cannot see or change a candidate application", async ({ page }) => {
   await choose(page, "Tomasz Zieliński");
   await page.goto("/#/app/kandydaci");

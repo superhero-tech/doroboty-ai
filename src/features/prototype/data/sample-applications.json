@@ -1,0 +1,87 @@
+[
+  {
+    "candidate": {
+      "id": "candidate-ola",
+      "role": "candidate",
+      "name": "Ola Mazur",
+      "headline": "AI Operations · automatyzacja obsługi klienta",
+      "bio": "Automatyzuję obsługę zgłoszeń z modelami językowymi.",
+      "location": "Gdańsk",
+      "cv": "Ola Mazur — AI Operations\n2023–2026: automatyzacja obsługi klienta w firmie e-commerce. Klasyfikacja zgłoszeń z modelem językowym, przepływy w n8n, współpraca z konsultantami i działem IT.",
+      "exampleScore": 81,
+      "exampleSummary": "Automatyzacje obsługi klienta w n8n i z modelami językowymi. Warto dopytać o skalę wdrożenia.",
+      "sampleApplicant": true
+    },
+    "jobId": "20000000-0000-4000-8000-000000000004",
+    "submittedAt": "2026-11-04T08:30:00.000Z",
+    "answer": "Chcę rozwijać automatyzacje, które realnie odciążają zespoły operacyjne. Chętnie opowiem o klasyfikacji zgłoszeń.",
+    "projectAnswers": {
+      "origin": "Zespół obsługi klienta dostawał ok. 400 zgłoszeń dziennie i każde ręcznie przypisywał do działu. Pierwsza odpowiedź przychodziła po 3 godzinach.",
+      "ownWork": "Sama ustaliłam z konsultantami kategorie, napisałam prompt do klasyfikacji i zbudowałam przepływ w n8n. Dział IT podłączył nam API Zendeska.",
+      "impact": "Korzysta z tego 12 konsultantów. Zgłoszenie trafia do działu w ok. 10 minut, a źle przypisanych jest ok. 8%.",
+      "reflection": "Wcześniej zebrałabym od konsultantów przykłady źle przypisanych zgłoszeń. Przez pierwsze dwa tygodnie poprawiałam prompt na ślepo."
+    }
+  },
+  {
+    "candidate": {
+      "id": "candidate-kuba",
+      "role": "candidate",
+      "name": "Kuba Lis",
+      "headline": "Specjalista ds. AI i automatyzacji",
+      "bio": "Wdrażam narzędzia AI w firmach.",
+      "location": "Warszawa",
+      "cv": "Kuba Lis — Specjalista ds. AI\n2022–2026: wdrożenia narzędzi AI i automatyzacja procesów. ChatGPT, Make, Zapier, Power Automate, Python.",
+      "exampleScore": 88,
+      "exampleSummary": "Szerokie doświadczenie z narzędziami AI i automatyzacją procesów. Dobre dopasowanie do wymagań oferty.",
+      "sampleApplicant": true
+    },
+    "jobId": "20000000-0000-4000-8000-000000000004",
+    "submittedAt": "2026-11-05T11:15:00.000Z",
+    "answer": "Mam szerokie doświadczenie z narzędziami AI i automatyzacją procesów biznesowych.",
+    "projectAnswers": {
+      "origin": "Projekt dotyczył wdrożenia AI w firmie, żeby usprawnić procesy.",
+      "ownWork": "Odpowiadałem za całość wdrożenia razem z zespołem.",
+      "impact": "Używała cała firma, procesy są teraz szybsze."
+    }
+  },
+  {
+    "candidate": {
+      "id": "candidate-natalia",
+      "role": "candidate",
+      "name": "Natalia Wrona",
+      "headline": "Analityczka · automatyzacja dokumentów",
+      "bio": "Automatyzuję pracę z dokumentami w małej firmie.",
+      "location": "Lublin",
+      "cv": "Natalia Wrona — Analityczka\n2021–2026: biuro rachunkowe. Automatyzacja przepisywania faktur (OCR, model językowy, walidacja w Pythonie). Raporty dla klientów biura.",
+      "exampleScore": 74,
+      "exampleSummary": "Automatyzacja przetwarzania dokumentów w małej firmie. Mniej doświadczenia w pracy zespołowej.",
+      "sampleApplicant": true
+    },
+    "jobId": "20000000-0000-4000-8000-000000000004",
+    "submittedAt": "2026-11-06T09:45:00.000Z",
+    "answer": "Szukam roli, w której automatyzacja dokumentów będzie częścią większego zespołu operacyjnego.",
+    "projectAnswers": {
+      "origin": "W biurze rachunkowym, w którym pracuję, trzy księgowe ręcznie przepisywały ok. 600 faktur miesięcznie do systemu.",
+      "ownWork": "Pracowałam sama. Najtrudniejsze były skany słabej jakości: zrobiłam w Pythonie odczyt OCR, model językowy wyciąga pola, a skrypt sprawdza NIP i sumy.",
+      "impact": "Używają tego trzy księgowe. Przepisywanie faktur zajmuje pół dnia zamiast dwóch, a skrypt zatrzymuje ok. 5% faktur do ręcznego sprawdzenia.",
+      "reflection": "Zaczęłabym od jednego klienta biura, a nie od wszystkich naraz. Pierwszy miesiąc był chaotyczny."
+    }
+  },
+  {
+    "candidate": {
+      "id": "candidate-piotr",
+      "role": "candidate",
+      "name": "Piotr Sowa",
+      "headline": "Product Analyst · AI",
+      "bio": "Analizuję produkty i prototypuję z AI.",
+      "location": "Wrocław",
+      "cv": "Piotr Sowa — Product Analyst\n2022–2026: analityka produktowa w SaaS, prototypy funkcji z AI, dashboardy dla zespołów produktowych.",
+      "exampleScore": 79,
+      "exampleSummary": "Analityka produktowa i prototypy z AI.",
+      "sampleApplicant": true
+    },
+    "jobId": "20000000-0000-4000-8000-000000000004",
+    "submittedAt": "2026-11-07T14:20:00.000Z",
+    "answer": "Interesuje mnie łączenie analityki z automatyzacją operacji. Chętnie porozmawiam o szczegółach."
+  }
+]

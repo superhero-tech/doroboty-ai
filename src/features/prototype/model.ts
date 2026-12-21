@@ -1,6 +1,7 @@
 import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import sampleApplications from "./data/sample-applications.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -72,6 +73,8 @@ const personSchema = profileSchema.extend({
   cv: text,
   exampleScore: z.number().int().min(0).max(100),
   exampleSummary: text,
+  /** Synthetic applicant seeded only for employer review; not offered as a persona. */
+  sampleApplicant: z.boolean().optional(),
 });
 export const stages = [
   "submitted",
@@ -104,6 +107,13 @@ export const nextStages: Record<Stage, Stage[]> = {
   withdrawn: [],
   hired: [],
 };
+/** Candidate's own answers about their latest project, shown to employers as a declaration. */
+export const projectAnswersSchema = z.object({
+  origin: text.min(1),
+  ownWork: text.min(1),
+  impact: text.min(1),
+  reflection: text.min(1).optional(),
+});
 const applicationSchema = z.object({
   id,
   candidateId: id,
@@ -117,6 +127,7 @@ const applicationSchema = z.object({
   generatedAnswer: text,
   score: z.number().int().min(0).max(100),
   summary: text,
+  projectAnswers: projectAnswersSchema.optional(),
   stage: z.enum(stages),
   events: z
     .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
@@ -197,6 +208,7 @@ export const stateSchema = z
 export type State = z.infer<typeof stateSchema>;
 export type Person = State["people"][number];
 export type Application = State["applications"][number];
+export type ProjectAnswers = z.infer<typeof projectAnswersSchema>;
 export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
@@ -220,7 +232,7 @@ export function initialState(): State {
     version: 1,
     activePersonId: null,
     ...marketplace,
-    people,
+    people: [...people, ...sampleApplications.map((sample) => sample.candidate)],
     applications: [],
     saved: [],
     drafts: [],
@@ -241,9 +253,40 @@ export function initialState(): State {
     generatedAnswer: "",
     score: bob.exampleScore,
     summary: bob.exampleSummary,
+    projectAnswers: {
+      origin:
+        "Dział wsparcia w firmie B2B odpowiadał klientom średnio po dwóch dniach, a zgłoszenia ginęły między mailem a systemem.",
+      ownWork:
+        "Sam przeprowadziłem 8 rozmów z klientami i spisałem wymagania. Ustalałem kolejność prac. Integrację zbudował zespół developerski.",
+      impact:
+        "Korzysta z tego 20-osobowy dział wsparcia. Czas pierwszej odpowiedzi spadł o ok. 25%.",
+      reflection:
+        "Wcześniej zaprosiłbym do rozmów samych konsultantów, nie tylko klientów. Ich uwagi wyszły dopiero przy wdrożeniu.",
+    },
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
   });
+  for (const sample of sampleApplications) {
+    const candidate = state.people.find((x) => x.id === sample.candidate.id)!;
+    const sampleJob = state.jobs.find((x) => x.id === sample.jobId)!;
+    state.applications.push({
+      id: `application-${candidate.id.replace(/^candidate-/, "")}`,
+      candidateId: candidate.id,
+      jobId: sampleJob.id,
+      companyId: sampleJob.companyId,
+      jobTitle: sampleJob.title,
+      candidateName: candidate.name,
+      cv: candidate.cv,
+      answer: sample.answer,
+      sourceNotes: "",
+      generatedAnswer: "",
+      score: candidate.exampleScore,
+      summary: candidate.exampleSummary,
+      ...("projectAnswers" in sample ? { projectAnswers: sample.projectAnswers } : {}),
+      stage: "submitted",
+      events: [{ stage: "submitted", at: sample.submittedAt, note: "" }],
+    });
+  }
   return stateSchema.parse(state);
 }
 export function publishedJobs(state: State): JobWithCompany[] {

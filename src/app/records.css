@@ -337,3 +337,43 @@
   border-radius: 10px;
   background: var(--gui-canvas);
 }
+.project-answers-list {
+  margin-top: var(--gui-space-s);
+}
+.project-answers-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: var(--gui-space-xxs) var(--gui-space-m);
+  padding: var(--gui-space-s) 0;
+  border-top: 1px solid #d8d5d1;
+}
+.project-answers-list dt {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.project-answers-list dd {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.project-answers-list [data-own-work] dd {
+  font-weight: 600;
+}
+.project-answers-reflection {
+  padding-top: var(--gui-space-s);
+  border-top: 1px solid #d8d5d1;
+}
+.project-answers-reflection summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+.project-answers-reflection p {
+  margin-top: var(--gui-space-xs);
+}
+@media (max-width: 767px) {
+  .project-answers-list > div {
+    grid-template-columns: 1fr;
+  }
+}

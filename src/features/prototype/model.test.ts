@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialState, transition, stateSchema, type State } from "./model";
+import { initialState, transition, stateSchema, projectAnswersSchema, type State } from "./model";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });
@@ -33,7 +33,7 @@ describe("coherent browser scenario", () => {
     };
     expect(() => transition(s, input, time)).toThrow("Zatwierdź");
     expect(() => transition(submitted(), { ...input, consent: true }, time)).toThrow("już wysłana");
-    expect(s.applications).toHaveLength(1);
+    expect(s.applications).toHaveLength(initialState().applications.length);
   });
   it("preserves approved sources while profile and notes evolve", () => {
     const s = submitted();
@@ -137,5 +137,27 @@ describe("coherent browser scenario", () => {
     expect(() =>
       transition(state, { type: "publish", job: { ...updated, salaryMin: 500, salaryMax: 1 } }),
     ).toThrow();
+  });
+  it("seeds synthetic applicants with optional project answers for employer review", () => {
+    const s = initialState();
+    const samples = s.people.filter((person) => person.sampleApplicant);
+    expect(samples.map((person) => person.role)).toEqual([
+      "candidate",
+      "candidate",
+      "candidate",
+      "candidate",
+    ]);
+    const brightLabs = s.applications.filter((a) => a.companyId === s.jobs[0].companyId);
+    expect(brightLabs).toHaveLength(5);
+    expect(brightLabs.filter((a) => a.projectAnswers)).toHaveLength(4);
+    expect(s.applications.find((a) => a.id === "application-piotr")?.projectAnswers).toBe(
+      undefined,
+    );
+    const legacy = initialState();
+    delete legacy.applications[0].projectAnswers;
+    expect(stateSchema.safeParse(legacy).success).toBe(true);
+    expect(
+      projectAnswersSchema.safeParse({ origin: "Problem", ownWork: "  ", impact: "Efekt" }).success,
+    ).toBe(false);
   });
 });
